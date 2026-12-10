@@ -2,20 +2,22 @@ ClassBook
 
 A student management web app with separate sign-in for faculty and students. Faculty run the class register; students see only their own records.
 
-Live demo: https://YOUR-USERNAME.github.io/classbook/
+Live demo: 
+This site is live at https://sonalisp30-hue.github.io/classbook/
+
 
 ClassBook screenshot
 
-Features
+Features about the project :
 
-Faculty
+$ Faculty
 
 Create a faculty passcode on first use
 Add, edit, search, and remove students (roll number, class, parent contact, access code)
 Take daily attendance: present, late, or absent
 Record grades by subject, with automatic student and class averages
 
-Students
+$ Students
 
 Sign in with a roll number and an access code from their teacher
 View their own grades and overall average

@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>ClassBook</title>
+<meta name="claude:search" content="ClassBook is a school register app with separate sign-in for faculty and students. Faculty add students, take daily attendance and record grades; students sign in with a roll number and access code to see their own grades and attendance. Styled like a classroom chalkboard and paper register.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;800&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{--paper:#f4f6f3;--surf:#fff;--ink:#17211c;--mute:#5a6860;--line:#d3dbd5;--board:#1f4a3d;--onboard:#f2f0e4;--chalk:#f4c542;--ok:#2a7a4b;--late:#a86408;--bad:#b3372c;color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--paper:#0f1511;--surf:#171f1a;--ink:#e6ece8;--mute:#98a89e;--line:#27332b;--board:#143a2f;--ok:#5fd08a;--late:#e8a33a;--bad:#f0786c;color-scheme:dark}}
+:root[data-theme="dark"]{--paper:#0f1511;--surf:#171f1a;--ink:#e6ece8;--mute:#98a89e;--line:#27332b;--board:#143a2f;--ok:#5fd08a;--late:#e8a33a;--bad:#f0786c;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*,*::before,*::after{box-sizing:inherit}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 16px/1.5 "Public Sans",system-ui,-apple-system,"Segoe UI",sans-serif}
+.top{background:var(--board);color:var(--onboard);padding:14px 16px;display:flex;align-items:center;gap:12px}
+.brand{font:800 22px "Bricolage Grotesque","Public Sans",system-ui,sans-serif;letter-spacing:-.01em;flex:1}
+.brand i{display:inline-block;width:10px;height:10px;background:var(--chalk);margin-right:8px;transform:rotate(12deg)}
+.who{font-size:13px;opacity:.85;text-align:right;line-height:1.25}
+.top button{background:none;border:1px solid rgba(242,240,228,.5);color:var(--onboard);border-radius:4px;padding:6px 10px;font:600 13px "Public Sans",system-ui,sans-serif;cursor:pointer}
+main{max-width:640px;margin:0 auto;padding:0 16px 40px}
+h2{font:800 20px "Bricolage Grotesque","Public Sans",system-ui,sans-serif;margin:22px 0 8px}
+.strip{display:flex;background:var(--surf);border-bottom:1px solid var(--line);margin:0 -16px}
+.strip div{flex:1;padding:12px 16px;border-left:1px solid var(--line)}
+.strip div:first-child{border-left:0}
+.strip b{display:block;font:800 24px "Bricolage Grotesque","Public Sans",system-ui,sans-serif;line-height:1.1}
+.strip span{font-size:12px;color:var(--mute)}
+.tabs{display:flex;gap:20px;border-bottom:1px solid var(--line);margin:0 0 4px}
+.tabs button{background:none;border:0;border-bottom:3px solid transparent;margin-bottom:-1px;padding:14px 2px 10px;color:var(--mute);font:600 15px "Public Sans",system-ui,sans-serif;cursor:pointer}
+.tabs button.on{color:var(--ink);border-bottom-color:var(--board)}
+:root[data-theme="dark"] .tabs button.on{border-bottom-color:var(--chalk)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .tabs button.on{border-bottom-color:var(--chalk)}}
+.panel{background:var(--surf);border:1px solid var(--line);border-radius:4px;padding:16px;margin:14px 0}
+.panel h3{font:800 17px "Bricolage Grotesque","Public Sans",system-ui,sans-serif;margin:0 0 12px}
+label{display:block;font-size:13px;font-weight:600;margin:0 0 12px;color:var(--mute)}
+input,select{display:block;width:100%;margin-top:4px;padding:10px 11px;font:400 16px "Public Sans",system-ui,sans-serif;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:4px}
+input:focus,select:focus,button:focus-visible{outline:2px solid var(--board);outline-offset:1px}
+:root[data-theme="dark"] input:focus,:root[data-theme="dark"] select:focus,:root[data-theme="dark"] button:focus-visible{outline-color:var(--chalk)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) input:focus,:root:not([data-theme="light"]) select:focus,:root:not([data-theme="light"]) button:focus-visible{outline-color:var(--chalk)}}
+.row{display:flex;gap:10px}.row>*{flex:1;min-width:0}
+.btn{border:0;background:var(--board);color:var(--onboard);font:600 15px "Public Sans",system-ui,sans-serif;padding:10px 16px;border-radius:4px;cursor:pointer}
+.btn.line{background:none;color:var(--ink);border:1px solid var(--line)}
+.btn.sm{padding:5px 10px;font-size:13px}
+.btn.del{background:var(--bad);color:#fff}
+.err{color:var(--bad);font-size:14px;min-height:20px;margin:0 0 8px}
+.seg{display:flex;margin-bottom:16px}
+.seg button{flex:1;padding:10px;background:var(--paper);border:1px solid var(--line);color:var(--mute);font:600 15px "Public Sans",system-ui,sans-serif;cursor:pointer}
+.seg button:first-child{border-radius:4px 0 0 4px}.seg button:last-child{border-radius:0 4px 4px 0;border-left:0}
+.seg button.on{background:var(--board);border-color:var(--board);color:var(--onboard)}
+.item{display:flex;align-items:center;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.item:first-child{border-top:0}
+.roll{flex:none;min-width:38px;height:34px;padding:0 6px;border:1.5px solid var(--board);border-radius:3px;display:grid;place-items:center;font:800 14px "Bricolage Grotesque",system-ui,sans-serif}
+:root[data-theme="dark"] .roll{border-color:var(--chalk)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .roll{border-color:var(--chalk)}}
+.grow{flex:1;min-width:0}
+.grow b{display:block;font-weight:600}
+.meta{color:var(--mute);font-size:13px}
+.acts{display:flex;gap:6px;flex:none}
+.mk{display:flex;gap:4px;flex:none}
+.mk button{width:38px;height:36px;border:1px solid var(--line);background:var(--paper);color:var(--mute);border-radius:3px;font:700 14px "Public Sans",system-ui,sans-serif;cursor:pointer}
+.mk .P.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.mk .L.on{background:var(--late);border-color:var(--late);color:#fff}
+.mk .A.on{background:var(--bad);border-color:var(--bad);color:#fff}
+.big{font:800 44px/1 "Bricolage Grotesque","Public Sans",system-ui,sans-serif}
+.st-P{color:var(--ok)}.st-L{color:var(--late)}.st-A{color:var(--bad)}
+.empty{color:var(--mute);padding:18px 0;text-align:center}
+.note{color:var(--mute);font-size:13px;margin-top:20px}
+</style>
+</head>
+<body>
+<div class="top"><div class="brand"><i></i>ClassBook</div><div class="who" id="who"></div></div>
+<main id="app"></main>
+<script>
+(function(){
+var TODAY=(function(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')})(new Date());
+var S={students:{},att:{},grades:{},meta:{}},db=null,dbs='pending',got={};
+try{var r=JSON.parse(localStorage.getItem('cb-data'));if(r&&r.students)S=Object.assign(S,r)}catch(e){}
+var sess=null;try{sess=JSON.parse(localStorage.getItem('cb-sess'))}catch(e){}
+var ui={lt:'student',tab:'students',q:'',edit:null,pend:null,date:TODAY};
+function $(s){return document.querySelector(s)}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+function uid(){return Date.now().toString(36)+Math.random().toString(36).slice(2,5)}
+function list(c){return Object.keys(S[c]).map(function(k){return Object.assign({id:k},S[c][k])})}
+function studs(){return list('students').sort(function(a,b){return String(a.roll).localeCompare(String(b.roll),undefined,{numeric:true})||a.name.localeCompare(b.name)})}
+function save(){try{localStorage.setItem('cb-data',JSON.stringify(S))}catch(e){}}
+function put(c,id,o){S[c][id]=o;if(db)db.collection(c).doc(id).set(o).catch(function(){});else save()}
+function rm(c,id){delete S[c][id];if(db)db.collection(c).doc(id).delete().catch(function(){});else save()}
+function avg(sid){var g=list('grades').filter(function(x){return !sid||x.sid===sid});return g.length?Math.round(g.reduce(function(a,x){return a+x.score/x.max*100},0)/g.length):null}
+function rate(sid){var t=0,p=0;for(var d in S.att){var v=(S.att[d].marks||{})[sid];if(v){t++;if(v!=='A')p++}}return t?Math.round(p/t*100):null}
+function todayRate(){var m=(S.att[TODAY]||{}).marks||{},k=Object.keys(m).filter(function(i){return S.students[i]});return k.length?Math.round(k.filter(function(i){return m[i]!=='A'}).length/k.length*100):null}
+function pct(n){return n==null?'–':n+'%'}
+function loaded(){return dbs==='off'||(dbs==='on'&&got.students&&got.att&&got.grades&&got.meta)}
+
+function setSess(s){sess=s;try{s?localStorage.setItem('cb-sess',JSON.stringify(s)):localStorage.removeItem('cb-sess')}catch(e){}}
+
+function loginView(){
+ var f=ui.lt==='faculty',first=f&&!S.meta.faculty;
+ var h='<h2>Sign in</h2><div class="panel"><div class="seg"><button data-lt="student" class="'+(f?'':'on')+'">Student</button><button data-lt="faculty" class="'+(f?'on':'')+'">Faculty</button></div>';
+ if(f)h+=(first?'<p class="meta" style="margin-top:0">No faculty passcode yet. Choose one to set up this class.</p>':'')+'<label>'+(first?'New passcode (4+ characters)':'Passcode')+'<input id="l-pin" type="password" autocomplete="off" data-enter="signin"></label>';
+ else h+='<label>Roll number<input id="l-roll" autocomplete="off" data-enter="signin"></label><label>Access code<input id="l-pin" type="password" autocomplete="off" data-enter="signin"><span class="meta" style="font-weight:400">Your teacher gives you this code.</span></label>';
+ return h+'<p class="err" id="err"></p><button class="btn" data-act="signin">'+(first?'Create passcode and sign in':'Sign in')+'</button></div><p class="note">Sign-in separates faculty and student views. It is not secure storage, so keep private records elsewhere.</p>';
+}
+
+function stripHTML(items){return '<div class="strip">'+items.map(function(i){return '<div><b>'+i[0]+'</b><span>'+i[1]+'</span></div>'}).join('')+'</div>'}
+function tabsHTML(T){return '<div class="tabs">'+T.map(function(t){return '<button data-tab="'+t[0]+'" class="'+(ui.tab===t[0]?'on':'')+'">'+t[1]+'</button>'}).join('')+'</div>'}
+
+function studentsView(){
+ var e=ui.edit?S.students[ui.edit]:null;
+ return '<div class="panel"><h3>'+(e?'Edit student':'Add a student')+'</h3><label>Full name<input id="f-name" value="'+esc(e&&e.name)+'" autocomplete="off"></label>'+
+ '<div class="row"><label>Roll number<input id="f-roll" value="'+esc(e&&e.roll)+'" autocomplete="off"></label><label>Class<input id="f-cls" value="'+esc(e&&e.cls)+'" placeholder="e.g. 8B"></label></div>'+
+ '<div class="row"><label>Access code<input id="f-pin" value="'+esc(e&&e.pin)+'" placeholder="Auto if empty" autocomplete="off"></label><label>Parent contact<input id="f-con" value="'+esc(e&&e.con)+'" placeholder="Phone or email"></label></div>'+
+ '<p class="err" id="ferr"></p><div class="row"><button class="btn" data-act="save-student">'+(e?'Save changes':'Add student')+'</button>'+(e?'<button class="btn line" data-act="cancel-edit">Cancel</button>':'')+'</div></div>'+
+ '<label style="margin:0"><input id="search" type="search" placeholder="Search by name, roll or class" value="'+esc(ui.q)+'" style="margin-top:0"></label><div class="panel" id="list"></div>';
+}
+function listHTML(){
+ var q=ui.q.toLowerCase(),L=studs().filter(function(s){return (s.name+' '+s.roll+' '+(s.cls||'')).toLowerCase().indexOf(q)>-1});
+ if(!L.length)return '<div class="empty">'+(Object.keys(S.students).length?'Nobody matches that search.':'No students yet. Add the first one above.')+'</div>';
+ return L.map(function(s){
+  return '<div class="item"><div class="roll">'+esc(s.roll)+'</div><div class="grow"><b>'+esc(s.name)+'</b><span class="meta">'+(s.cls?esc(s.cls)+' · ':'')+'Avg '+pct(avg(s.id))+' · Present '+pct(rate(s.id))+' · Code '+esc(s.pin)+'</span>'+(s.con?'<span class="meta" style="display:block">'+esc(s.con)+'</span>':'')+'</div><div class="acts">'+
+  (ui.pend===s.id?'<button class="btn sm del" data-act="del-student" data-id="'+s.id+'">Delete</button><button class="btn sm line" data-act="cancel-del">Keep</button>':'<button class="btn sm line" data-act="edit" data-id="'+s.id+'">Edit</button><button class="btn sm line" data-act="ask-del" data-id="'+s.id+'">Remove</button>')+'</div></div>';
+ }).join('');
+}
+
+function attView(){
+ var m=(S.att[ui.date]||{}).marks||{},L=studs(),c={P:0,L:0,A:0};
+ var h='<div class="panel"><label style="margin:0">Date<input type="date" id="f-date" value="'+ui.date+'"></label></div><div class="panel">';
+ if(!L.length)return h+'<div class="empty">Add students first, then take attendance here.</div></div>';
+ h+=L.map(function(s){
+  if(m[s.id])c[m[s.id]]++;
+  return '<div class="item"><div class="roll">'+esc(s.roll)+'</div><div class="grow"><b>'+esc(s.name)+'</b></div><div class="mk">'+
+  [['P','Present'],['L','Late'],['A','Absent']].map(function(o){return '<button class="'+o[0]+(m[s.id]===o[0]?' on':'')+'" aria-label="'+o[1]+'" aria-pressed="'+(m[s.id]===o[0])+'" data-act="mark" data-id="'+s.id+'" data-v="'+o[0]+'">'+o[0]+'</button>'}).join('')+'</div></div>';
+ }).join('');
+ return h+'</div><p class="meta">P present, L late, A absent. On this date: '+c.P+' present, '+c.L+' late, '+c.A+' absent.</p>';
+}
+
+function gradesView(){
+ var L=studs();
+ if(!L.length)return '<div class="panel"><div class="empty">Add students first, then record grades here.</div></div>';
+ var h='<div class="panel"><h3>Record a grade</h3><label>Student<select id="g-sid">'+L.map(function(s){return '<option value="'+s.id+'">'+esc(s.roll)+' · '+esc(s.name)+'</option>'}).join('')+'</select></label>'+
+ '<label>Subject<input id="g-sub" autocomplete="off" placeholder="e.g. Mathematics"></label><div class="row"><label>Score<input id="g-score" type="number" min="0" step="any" inputmode="decimal"></label><label>Out of<input id="g-max" type="number" min="1" step="any" value="100" inputmode="decimal"></label></div><button class="btn" data-act="add-grade">Add grade</button></div>';
+ var any=false;
+ L.forEach(function(s){
+  var g=list('grades').filter(function(x){return x.sid===s.id});if(!g.length)return;any=true;
+  h+='<div class="panel"><div class="item" style="padding-top:0;border:0"><div class="roll">'+esc(s.roll)+'</div><div class="grow"><b>'+esc(s.name)+'</b></div><b>'+pct(avg(s.id))+'</b></div>'+
+  g.map(function(x){return '<div class="item"><div class="grow">'+esc(x.sub)+'</div><span>'+x.score+' / '+x.max+'</span><button class="btn sm line" aria-label="Delete grade" data-act="del-grade" data-id="'+x.id+'">✕</button></div>'}).join('')+'</div>';
+ });
+ return h+(any?'':'<div class="empty">No grades recorded yet.</div>');
+}
+
+function myGrades(sid){
+ var g=list('grades').filter(function(x){return x.sid===sid});
+ if(!g.length)return '<div class="panel"><div class="empty">No grades yet. Check back after your teacher records some.</div></div>';
+ return '<div class="panel"><div class="big">'+pct(avg(sid))+'</div><div class="meta" style="margin-bottom:8px">Overall average</div>'+g.map(function(x){return '<div class="item"><div class="grow"><b>'+esc(x.sub)+'</b></div><span>'+x.score+' / '+x.max+' <span class="meta">('+Math.round(x.score/x.max*100)+'%)</span></span></div>'}).join('')+'</div>';
+}
+function myAtt(sid){
+ var D=Object.keys(S.att).filter(function(d){return (S.att[d].marks||{})[sid]}).sort().reverse(),W={P:'Present',L:'Late',A:'Absent'};
+ if(!D.length)return '<div class="panel"><div class="empty">No attendance recorded yet.</div></div>';
+ return '<div class="panel"><div class="big">'+pct(rate(sid))+'</div><div class="meta" style="margin-bottom:8px">Days attended</div>'+D.slice(0,40).map(function(d){var v=S.att[d].marks[sid];return '<div class="item"><div class="grow">'+esc(new Date(d+'T00:00').toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short',year:'numeric'}))+'</div><b class="st-'+v+'">'+W[v]+'</b></div>'}).join('')+'</div>';
+}
+
+function render(){
+ var a=$('#app'),who=$('#who');
+ if(!loaded()){who.innerHTML='';a.innerHTML='<div class="empty" style="margin-top:30px">Loading your class…</div>';return}
+ var me=sess&&(sess.role==='faculty'||S.students[sess.sid])?sess:null;
+ var mode=db?'Shared across devices':'Saved on this device only';
+ if(!me){who.innerHTML='';a.innerHTML=loginView()+'<p class="meta">'+mode+'.</p>';return}
+ if(me.role==='faculty'){
+  who.innerHTML='<div>Faculty</div><div>'+mode+'</div>';
+  var tabs=[['students','Students'],['attendance','Attendance'],['grades','Grades']];
+  if(!tabs.some(function(t){return t[0]===ui.tab}))ui.tab='students';
+  a.innerHTML=stripHTML([[Object.keys(S.students).length,'Students'],[pct(todayRate()),'Present today'],[pct(avg()),'Class average']])+tabsHTML(tabs)+(ui.tab==='students'?studentsView():ui.tab==='attendance'?attView():gradesView())+'<p class="note"><button class="btn sm line" data-act="out">Sign out</button></p>';
+  if(ui.tab==='students')$('#list').innerHTML=listHTML();
+ }else{
+  var s=S.students[me.sid],tabs2=[['grades','My grades'],['attendance','My attendance']];
+  if(ui.tab!=='grades'&&ui.tab!=='attendance')ui.tab='grades';
+  who.innerHTML='<div>'+esc(s.name)+'</div><div>Roll '+esc(s.roll)+'</div>';
+  a.innerHTML=stripHTML([[pct(avg(me.sid)),'My average'],[pct(rate(me.sid)),'My attendance']])+tabsHTML(tabs2)+(ui.tab==='grades'?myGrades(me.sid):myAtt(me.sid))+'<p class="note"><button class="btn sm line" data-act="out">Sign out</button></p>';
+ }
+}
+function refresh(){
+ var el=document.activeElement;
+ if(el&&/INPUT|SELECT/.test(el.tagName)&&$('#app').contains(el)){var l=$('#list');if(l&&el.id!=='f-name'&&el.id!=='f-roll')l.innerHTML=listHTML();return}
+ render();
+}
+
+document.addEventListener('input',function(e){if(e.target.id==='search'){ui.q=e.target.value;$('#list').innerHTML=listHTML()}});
+document.addEventListener('change',function(e){if(e.target.id==='f-date'&&e.target.value){ui.date=e.target.value;render()}});
+document.addEventListener('keydown',function(e){if(e.key==='Enter'&&e.target.dataset&&e.target.dataset.enter){var b=document.querySelector('[data-act="'+e.target.dataset.enter+'"]');if(b)b.click()}});
+function say(id,t){var n=$(id);if(n)n.textContent=t}
+document.addEventListener('click',function(e){
+ var t=e.target.closest('button');if(!t)return;
+ if(t.dataset.lt){ui.lt=t.dataset.lt;render();return}
+ if(t.dataset.tab){ui.tab=t.dataset.tab;ui.pend=null;render();return}
+ var a=t.dataset.act,id=t.dataset.id;if(!a)return;
+ if(a==='out'){setSess(null);render()}
+ else if(a==='signin'){
+  var pin=($('#l-pin').value||'').trim();
+  if(ui.lt==='faculty'){
+   if(!S.meta.faculty){if(pin.length<4){say('#err','Use at least 4 characters.');return}put('meta','faculty',{pin:pin});ui.tab='students';setSess({role:'faculty'});render()}
+   else if(S.meta.faculty.pin===pin){ui.tab='students';setSess({role:'faculty'});render()}
+   else say('#err','That passcode is not right.');
+  }else{
+   var roll=($('#l-roll').value||'').trim().toLowerCase(),m=studs().filter(function(s){return String(s.roll).toLowerCase()===roll&&String(s.pin)===pin})[0];
+   if(m){ui.tab='grades';setSess({role:'student',sid:m.id});render()}else say('#err','Roll number or access code is not right.');
+  }
+ }
+ else if(a==='save-student'){
+  var n=$('#f-name').value.trim(),roll2=$('#f-roll').value.trim();
+  if(!n){say('#ferr','Enter the student’s name.');return}
+  if(!roll2){say('#ferr','Enter a roll number. Students use it to sign in.');return}
+  if(studs().some(function(s){return s.id!==ui.edit&&String(s.roll).toLowerCase()===roll2.toLowerCase()})){say('#ferr','Another student already has roll number '+roll2+'.');return}
+  var rec={name:n,roll:roll2,cls:$('#f-cls').value.trim(),con:$('#f-con').value.trim(),pin:$('#f-pin').value.trim()||String(1000+Math.floor(Math.random()*9000))};
+  put('students',ui.edit||uid(),rec);ui.edit=null;render();
+ }
+ else if(a==='edit'){ui.edit=id;render();window.scrollTo(0,0)}
+ else if(a==='cancel-edit'){ui.edit=null;render()}
+ else if(a==='ask-del'){ui.pend=id;$('#list').innerHTML=listHTML()}
+ else if(a==='cancel-del'){ui.pend=null;$('#list').innerHTML=listHTML()}
+ else if(a==='del-student'){
+  rm('students',id);
+  list('grades').forEach(function(g){if(g.sid===id)rm('grades',g.id)});
+  Object.keys(S.att).forEach(function(d){var m=Object.assign({},S.att[d].marks);if(m[id]){delete m[id];put('att',d,{marks:m})}});
+  ui.pend=null;render();
+ }
+ else if(a==='mark'){
+  var m2=Object.assign({},(S.att[ui.date]||{}).marks);
+  if(m2[id]===t.dataset.v)delete m2[id];else m2[id]=t.dataset.v;
+  put('att',ui.date,{marks:m2});render();
+ }
+ else if(a==='add-grade'){
+  var sub=$('#g-sub').value.trim(),sc=parseFloat($('#g-score').value),mx=parseFloat($('#g-max').value);
+  if(!sub){$('#g-sub').focus();return}
+  if(isNaN(sc)||sc<0){$('#g-score').focus();return}
+  if(isNaN(mx)||mx<=0){$('#g-max').focus();return}
+  put('grades',uid(),{sid:$('#g-sid').value,sub:sub,score:sc,max:mx});render();
+ }
+ else if(a==='del-grade'){rm('grades',id);render()}
+});
+
+render();
+setTimeout(function(){if(dbs==='pending'){dbs='off';render()}},4000);
+try{
+ if(window.claude&&claude.use)claude.use('db').then(function(d){
+  if(!d){if(dbs==='pending'){dbs='off';render()}return}
+  db=d;dbs='on';
+  ['students','att','grades','meta'].forEach(function(c){
+   d.collection(c).onSnapshot(function(snap){var o={};snap.docs.forEach(function(x){o[x.id]=x.data()});S[c]=o;got[c]=true;refresh()},function(){got[c]=true;refresh()});
+  });
+ }).catch(function(){if(dbs==='pending'){dbs='off';render()}});
+}catch(e){dbs='off'}
+})();
+</script>
+</body>
+</html>
